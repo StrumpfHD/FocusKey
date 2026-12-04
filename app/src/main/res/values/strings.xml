@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">FocusKey</string>
+    <string name="blocker_service_description">Blocks selected apps until they are unlocked with the NFC tag.</string>
 </resources>
