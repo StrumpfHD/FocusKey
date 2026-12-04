@@ -64,4 +64,6 @@ dependencies {
 
     // --- 4. AndroidX Security Crypto (Hardware Keystore & AES-256) ---
     implementation(libs.androidx.security.crypto)
+    implementation(libs.androidx.datastore.preferences)
+
 }
