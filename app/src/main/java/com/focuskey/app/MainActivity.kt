@@ -4,26 +4,27 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import com.focuskey.app.security.NfcManager
 import com.focuskey.app.security.SecurityVault
+import com.focuskey.app.ui.security.KeyManagementScreen
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var securityVault: SecurityVault
     private lateinit var nfcManager: NfcManager
+    private var pendingScanDeferred: CompletableDeferred<String?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,18 +51,32 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = Color(0xFF090B10)
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
+                    Scaffold(
+                        containerColor = Color.Transparent,
                         modifier = Modifier.fillMaxSize()
-                    ) {
-                        Text(
-                            text = "FocusKey Security Engine Ready \nTap your NFC Tag!",
-                            color = Color(0xFF00F0FF),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                    ) { innerPadding ->
+                        KeyManagementScreen(
+                            securityVault = securityVault,
+                            onRequestNfcScan = { requestNextNfcScan() },
+                            modifier = Modifier.padding(innerPadding)
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private suspend fun requestNextNfcScan(timeoutMs: Long = 15_000L): String? {
+        pendingScanDeferred?.cancel()
+        val deferred = CompletableDeferred<String?>()
+        pendingScanDeferred = deferred
+        return try {
+            withTimeoutOrNull(timeoutMs) {
+                deferred.await()
+            }
+        } finally {
+            if (pendingScanDeferred === deferred) {
+                pendingScanDeferred = null
             }
         }
     }
@@ -75,14 +90,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        pendingScanDeferred?.complete(null)
         nfcManager.disableReaderMode(this)
     }
 
     private fun handleScannedNfcTag(tagIdHex: String) {
+        // If KeyManagementScreen is active and waiting for the scan, complete it.
+        val activeScan = pendingScanDeferred
+        if (activeScan != null && !activeScan.isCompleted) {
+            activeScan.complete(tagIdHex)
+            return
+        }
+
         lifecycleScope.launch {
             val pairedTag = securityVault.storage.pairedNfcTagIdFlow.first()
             if (pairedTag == null) {
-                securityVault.pairKey(tagIdHex)
+                securityVault.pairKey(tagIdHex,)
                 Toast.makeText(this@MainActivity, "NFC Key erfolgreich angelernt!", Toast.LENGTH_LONG).show()
             } else {
                 val success = securityVault.verifyAndUnlock(tagIdHex)

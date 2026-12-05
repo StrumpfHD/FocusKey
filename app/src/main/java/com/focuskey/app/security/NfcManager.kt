@@ -14,6 +14,7 @@ class NfcManager(private val context: Context) {
     fun isNfcAvailable(): Boolean = nfcAdapter != null
     fun isNfcEnabled(): Boolean = nfcAdapter?.isEnabled == true
 
+    //used to enable the NFC reader
     fun enableReaderMode(
         activity: Activity,
         onTagScanned: (tagIdHex: String) -> Unit
@@ -44,11 +45,12 @@ class NfcManager(private val context: Context) {
             options
         )
     }
-
+    //used to disable the NFC reader
     fun disableReaderMode(activity: Activity) {
         nfcAdapter?.disableReaderMode(activity)
     }
 
+    //getting the hash of the tag id.
     fun hashTagId(rawTagId: String, salt: String = DEFAULT_SALT): String {
         val normalized = rawTagId.trim().uppercase()
         val digest = MessageDigest.getInstance("SHA-256")
