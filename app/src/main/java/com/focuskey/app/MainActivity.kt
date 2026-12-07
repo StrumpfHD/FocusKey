@@ -13,11 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.focuskey.app.ui.theme.FocusKeyTheme
 import com.focuskey.app.blocker.BlockList
+import com.focuskey.app.blocker.BlockController
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        BlockList.block("com.android.chrome")
+        BlockController.activate()
         enableEdgeToEdge()
         setContent {
             FocusKeyTheme {
