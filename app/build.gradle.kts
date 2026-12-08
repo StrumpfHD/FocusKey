@@ -66,4 +66,8 @@ dependencies {
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.datastore.preferences)
 
+    // Networking (Retrofit & JSON)
+    implementation(libs.retrofit2.retrofit)
+    implementation(libs.converter.gson)
+
 }

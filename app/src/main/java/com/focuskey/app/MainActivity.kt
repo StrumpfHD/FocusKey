@@ -16,6 +16,12 @@ import com.focuskey.app.security.SecurityVault
 import com.focuskey.app.ui.HomeScreen
 import com.focuskey.app.ui.security.KeyManagementScreen
 import kotlinx.coroutines.CompletableDeferred
+import com.focuskey.app.ui.LoginScreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 
 class MainActivity : ComponentActivity() {
 
@@ -33,10 +39,20 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                MainAppScreen(
-                    securityVault = securityVault,
-                    onRequestNfcScan = { triggerNfcScan() }
-                )
+                var isLoggedIn by remember { mutableStateOf(false) }
+                if (!isLoggedIn){
+                    LoginScreen(
+                        onLoginSuccess = { token, email ->
+                            isLoggedIn = true
+                        }
+                    )
+                    return@MaterialTheme
+                } else {
+                    MainAppScreen(
+                        securityVault = securityVault,
+                        onRequestNfcScan = { triggerNfcScan() }
+                    )
+                }
             }
         }
     }
