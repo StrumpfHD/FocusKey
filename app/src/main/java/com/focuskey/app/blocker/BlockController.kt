@@ -13,6 +13,7 @@ object BlockController {
 
     fun deactivate() {
         isActive = false
+        BlockList.clear()
     }
 
     fun shouldBlock(packageName: String): Boolean {

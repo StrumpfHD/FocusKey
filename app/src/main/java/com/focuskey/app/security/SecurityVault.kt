@@ -45,9 +45,8 @@ class SecurityVault(private val context: Context) {
     val nfcManager = NfcManager(context)
 
     //pairKey is used to pair a new key.
-    suspend fun pairKey(rawTagId: String, overwriteIfExists: Boolean) {
-        val hashedTagId = nfcManager.hashTagId(rawTagId)
-        storage.setPairedNfcTagId(hashedTagId)
+    suspend fun pairKey(rawTagId: String, overwriteIfExists: Boolean = false): PairKeyResult {
+        return pairKeyValidation(rawTagId, overwriteIfExists)
     }
 
     //verfiyAndUnlock is used to verify the key and unlock the app.
