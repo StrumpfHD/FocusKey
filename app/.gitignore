@@ -1,1 +1,68 @@
-/build
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+*.war
+*.ear
+
+# Files for the Artifactory Plugin
+*.class
+
+# Gradle files
+.gradle/
+build/
+**/build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+!**/src/androidTest/**/build/
+
+# Local configuration file (sdk path, ndk path, etc.)
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/contentModel.xml
+.idea/**/dataSources/
+.idea/**/dataSources.local.xml
+.idea/**/dataSources.xml
+.idea/**/dataSources.ids
+.idea/**/gradle.xml
+.idea/**/libraries
+.idea/**/vcs.xml
+.idea/**/navEditor.xml
+.idea/**/assetWizardSettings.xml
+.iml
+*.iws
+*.ipr
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# Keystores and signing secrets (keep real keystores out of git)
+*.jks
+*.keystore
+*.p12
+*.key
+
+# OS-generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Log files
+*.log
