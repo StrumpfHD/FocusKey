@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import com.focuskey.app.blocker.BlockConfigScreen
+import com.focuskey.app.blocker.BlockList
 import com.focuskey.app.security.NfcManager
 import com.focuskey.app.security.SecurityVault
 import com.focuskey.app.ui.HomeScreen
@@ -23,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 
+
 class MainActivity : ComponentActivity() {
 
     private lateinit var securityVault: SecurityVault
@@ -33,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        BlockList.init(this)
 
         securityVault = SecurityVault(this)
         nfcManager = securityVault.nfcManager
@@ -104,6 +109,12 @@ fun MainAppScreen(
                     icon = { Icon(Icons.Default.Key, contentDescription = "Keys") },
                     label = { Text("Keys") }
                 )
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = { Icon(imageVector = Icons.Default.Settings, contentDescription = "Config") },
+                    label = { Text("Config") }
+                )
             }
         }
     ) { innerPadding ->
@@ -116,6 +127,9 @@ fun MainAppScreen(
             1 -> KeyManagementScreen(
                 securityVault = securityVault,
                 onRequestNfcScan = onRequestNfcScan,
+                modifier = Modifier.padding(innerPadding)
+            )
+            2 -> BlockConfigScreen(
                 modifier = Modifier.padding(innerPadding)
             )
         }

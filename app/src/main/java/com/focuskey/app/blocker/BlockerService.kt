@@ -38,4 +38,9 @@ class BlockerService : AccessibilityService() {
         }
         startActivity(intent)
     }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        BlockList.init(applicationContext)
+    }
 }

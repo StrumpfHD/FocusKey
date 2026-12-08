@@ -1,19 +1,21 @@
 // BlockController.kt
 package com.focuskey.app.blocker
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 object BlockController {
 
-    var isActive: Boolean = false
+    var isActive by mutableStateOf(false)
         private set
 
-    fun activate(packages: Set<String> = BlockList.defaults) {
-        packages.forEach { BlockList.block(it) }
+    fun activate() {
         isActive = true
     }
 
     fun deactivate() {
         isActive = false
-        BlockList.clear()
     }
 
     fun shouldBlock(packageName: String): Boolean {
