@@ -17,7 +17,6 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
-    //val authApi = remember { AuthApi.create() }
 
     var serverUrl by remember { mutableStateOf(AuthApi.DEFAULT_BASE_URL) }
     var showDebugSettings by remember { mutableStateOf(false) }
@@ -55,9 +54,9 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // --- DEBUG IP / URL  ---
+        // --- DEBUG IP / URL ---
         TextButton(
             onClick = { showDebugSettings = !showDebugSettings },
             modifier = Modifier.align(Alignment.Start)
@@ -76,13 +75,14 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
         if (errorMessage != null) {
             Text(errorMessage!!, color = MaterialTheme.colorScheme.error)
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Row with Login and Register buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -132,6 +132,19 @@ fun LoginScreen(
             ) {
                 Text("Registration")
             }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // --- SKIP / TEST MODE BUTTON ---
+        TextButton(
+            onClick = {
+                // Skips login with mock credentials for testing
+                onLoginSuccess("dev_test_token", "test@focuskey.dev")
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("⚡ Skip Login (Test Mode)")
         }
     }
 }
