@@ -3,12 +3,12 @@ package com.focuskey.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,6 +18,7 @@ import com.focuskey.app.security.NfcManager
 import com.focuskey.app.security.SecurityVault
 import com.focuskey.app.ui.HomeScreen
 import com.focuskey.app.ui.security.KeyManagementScreen
+import com.focuskey.app.ui.DashboardScreen
 import kotlinx.coroutines.CompletableDeferred
 import com.focuskey.app.ui.LoginScreen
 import androidx.compose.runtime.mutableStateOf
@@ -115,6 +116,12 @@ fun MainAppScreen(
                     icon = { Icon(imageVector = Icons.Default.Settings, contentDescription = "Config") },
                     label = { Text("Config") }
                 )
+                NavigationBarItem(
+                    selected = selectedTab == 3,
+                    onClick = { selectedTab = 3 },
+                    icon = { Icon(imageVector = Icons.Default.Timelapse, contentDescription = "Dashboard") },
+                    label = { Text("Dashboard") }
+                )
             }
         }
     ) { innerPadding ->
@@ -130,6 +137,9 @@ fun MainAppScreen(
                 modifier = Modifier.padding(innerPadding)
             )
             2 -> BlockConfigScreen(
+                modifier = Modifier.padding(innerPadding)
+            )
+            3 -> DashboardScreen(
                 modifier = Modifier.padding(innerPadding)
             )
         }
