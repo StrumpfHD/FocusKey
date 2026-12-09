@@ -17,10 +17,14 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
-    val authApi = remember { AuthApi.create() }
+    //val authApi = remember { AuthApi.create() }
+
+    var serverUrl by remember { mutableStateOf(AuthApi.DEFAULT_BASE_URL) }
+    var showDebugSettings by remember { mutableStateOf(false) }
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -46,12 +50,33 @@ fun LoginScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Passwort") },
+            label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(24.dp))
+
+        // --- DEBUG IP / URL  ---
+        TextButton(
+            onClick = { showDebugSettings = !showDebugSettings },
+            modifier = Modifier.align(Alignment.Start)
+        ) {
+            Text(if (showDebugSettings) "Hide Debug" else "Debug: Change Server-IP")
+        }
+
+        if (showDebugSettings) {
+            OutlinedTextField(
+                value = serverUrl,
+                onValueChange = { serverUrl = it },
+                label = { Text("Server URL / IP (default: http://10.30.20.130:8000)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         if (errorMessage != null) {
             Text(errorMessage!!, color = MaterialTheme.colorScheme.error)
@@ -69,10 +94,11 @@ fun LoginScreen(
                         isLoading = true
                         errorMessage = null
                         try {
+                            val authApi = AuthApi.create(serverUrl)
                             val res = authApi.login(AuthRequest(email.trim(), password))
                             onLoginSuccess(res.accessToken, res.userEmail)
                         } catch (e: Exception) {
-                            errorMessage = "Login fehlgeschlagen: ${e.localizedMessage}"
+                            errorMessage = "Login Failed: ${e.localizedMessage}"
                         } finally {
                             isLoading = false
                         }
@@ -81,7 +107,7 @@ fun LoginScreen(
                 enabled = !isLoading && email.isNotBlank() && password.isNotBlank(),
                 modifier = Modifier.weight(1f)
             ) {
-                Text(if (isLoading) "Lade..." else "Anmelden")
+                Text(if (isLoading) "Loading..." else "Log in")
             }
 
             // REGISTER BUTTON
@@ -91,10 +117,11 @@ fun LoginScreen(
                         isLoading = true
                         errorMessage = null
                         try {
+                            val authApi = AuthApi.create(serverUrl)
                             authApi.register(AuthRequest(email.trim(), password))
-                            errorMessage = "Registriert! Jetzt bitte 'Anmelden' tippen."
+                            errorMessage = "Registered! Please click on 'Log in' to login."
                         } catch (e: Exception) {
-                            errorMessage = "Registrierung fehlgeschlagen: ${e.localizedMessage}"
+                            errorMessage = "Registration failed: ${e.localizedMessage}"
                         } finally {
                             isLoading = false
                         }
@@ -103,7 +130,7 @@ fun LoginScreen(
                 enabled = !isLoading && email.isNotBlank() && password.isNotBlank(),
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Registrieren")
+                Text("Registration")
             }
         }
     }

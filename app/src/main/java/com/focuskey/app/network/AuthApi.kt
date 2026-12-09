@@ -25,18 +25,29 @@ interface AuthApi {
     suspend fun login(@Body request: AuthRequest): TokenResponse
 
     companion object {
-        // HINWEIS FÜR DIE IP-ADRESSE:
-        // - Android Emulator: "http://10.0.2.2:8000/"
-        // - Physisches Handy im selben WLAN: Die lokale Mac-IP (z.B. "http://192.168.1.50:8000/")
-        private const val BASE_URL = "http://10.30.20.130" +
-                ":8000/"
+        const val DEFAULT_BASE_URL ="http://10.30.20.130:8000/"
 
-        fun create(): AuthApi {
+        //getting ready for retrofit to parse the right http
+        fun formatBaseUrl(input: String): String{
+            var url = input.trim()
+            if (!url.startsWith("http://") && !url.startsWith("https://")){
+                url = "http://$url"
+            }
+
+            if (!url.endsWith("/")){
+                url = "$url/"
+            }
+            return url
+        }
+
+        fun create(baseUrl: String = DEFAULT_BASE_URL): AuthApi {
+            val formattedUrl = formatBaseUrl(baseUrl)
             return Retrofit.Builder()
-                .baseUrl(BASE_URL)
+                .baseUrl(formattedUrl)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
                 .create(AuthApi::class.java)
         }
     }
+
 }

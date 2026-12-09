@@ -19,7 +19,7 @@ class BlockerService : AccessibilityService() {
         val packageName = event.packageName?.toString() ?: return
         if (packageName in ignoredPackages) return
 
-        if (BlockList.isBlocked(packageName)) {
+        if (BlockController.shouldBlock(packageName)) {
             openFocusKey()
         }
     }

@@ -15,6 +15,11 @@ import androidx.compose.ui.unit.sp
 import com.focuskey.app.blocker.BlockController
 import com.focuskey.app.security.SecurityVault
 import kotlinx.coroutines.launch
+//important for locking the Apps
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.focuskey.app.util.AccessibilityUtil
 
 @Composable
 fun HomeScreen(
@@ -27,6 +32,16 @@ fun HomeScreen(
     var isScanning by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     val pairedKey by securityVault.storage.pairedNfcTagIdFlow.collectAsState(initial = null)
+
+    val context = LocalContext.current
+    var isAccessibilityEnabled by remember {
+        mutableStateOf(AccessibilityUtil.isAccessibilityServiceEnabled(context))
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        isAccessibilityEnabled = AccessibilityUtil.isAccessibilityServiceEnabled(context)
+    }
+
 
     Column(
         modifier = modifier
@@ -53,7 +68,7 @@ fun HomeScreen(
         )
 
         Text(
-            text = if (isLocked) "Geblockte Apps sind gesperrt" else "Alle Apps sind frei zugänglich",
+            text = if (isLocked) "Blocked apps is locked!" else "All apps is unlocked!",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -65,12 +80,17 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // LOCK BUTTON (Geht immer sofort)
+            // LOCK BUTTON
             Button(
                 onClick = {
+                    if (!AccessibilityUtil.isAccessibilityServiceEnabled(context)){
+                        statusMessage = "Please enable Accessibility Service"
+                        AccessibilityUtil.openAccessibilitySettings(context)
+                        return@Button
+                    }
                     BlockController.activate()
                     isLocked = true
-                    statusMessage = "🔒 Apps wurden gesperrt!"
+                    statusMessage = "🔒 Apps locked!"
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -80,24 +100,24 @@ fun HomeScreen(
             ) {
                 Icon(Icons.Default.Lock, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Lock (Aktivieren)", fontSize = 16.sp)
+                Text("Lock (Activate)", fontSize = 16.sp)
             }
 
-            // UNLOCK BUTTON (Verlangt NFC Scan)
+            // UNLOCK BUTTON (need NFC Scan)
             Button(
                 onClick = {
                     if (pairedKey == null) {
-                        statusMessage = "⚠️ Bitte erst einen NFC-Schlüssel unter 'Keys' hinterlegen!"
+                        statusMessage = "⚠️ Please add a NFC tag first under 'keys' in the settings!"
                         return@Button
                     }
 
                     scope.launch {
                         isScanning = true
-                        statusMessage = "📲 Halte deinen NFC-Tag an das Handy..."
+                        statusMessage = "📲 Hold the NFC tag near the reader..."
                         try {
                             val scannedTagId = onRequestNfcScan()
                             if (scannedTagId.isNullOrEmpty()) {
-                                statusMessage = "Scan abgebrochen."
+                                statusMessage = "Scan cancelled."
                                 return@launch
                             }
 
@@ -105,9 +125,9 @@ fun HomeScreen(
                             if (isValid) {
                                 BlockController.deactivate()
                                 isLocked = false
-                                statusMessage = "🔓 Erfolgreich entsperrt!"
+                                statusMessage = "🔓 Apps unlocked!"
                             } else {
-                                statusMessage = "❌ Falscher NFC-Schlüssel!"
+                                statusMessage = "❌ Invalid key!"
                             }
                         } finally {
                             isScanning = false
@@ -121,13 +141,13 @@ fun HomeScreen(
             ) {
                 Icon(Icons.Default.LockOpen, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isScanning) "Scanne NFC..." else "Unlock mit NFC", fontSize = 16.sp)
+                Text(if (isScanning) "Scan NFC..." else "Unlock withs NFC", fontSize = 16.sp)
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Statusmeldung
+        // statusMessage
         if (statusMessage != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -140,6 +160,33 @@ fun HomeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(16.dp)
                 )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        if(!isAccessibilityEnabled){
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            ){
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "⚠️ Accessibility Service not activated",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Text(
+                        text = "To use the focus key, you need to activate the focus key service.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = { AccessibilityUtil.openAccessibilitySettings(context) },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("Now activate in the settings!")
+                    }
+                }
             }
         }
     }
